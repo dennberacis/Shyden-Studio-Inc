@@ -1,0 +1,17 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the app
+        run: |
+          unzip -q ShydenStudio-android.zip -d app
+          VERSION_CODE=${{ github.run_number }} bash app/build.sh
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" app/build/ShydenStudio.apk --title "Shyden Studio 1.${{ github.run_number }}" --notes "Tap ShydenStudio.apk to download and install."
